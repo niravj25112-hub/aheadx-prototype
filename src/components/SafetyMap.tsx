@@ -1,0 +1,257 @@
+import React, { useEffect } from 'react';
+import {
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
+import { Compass, Globe2, Map as MapIcon, Minus, Plus } from 'lucide-react';
+import type { AppMode, HazardMarker, MapLayerMode, ModeConfig, RouteOption } from '../types/aheadx';
+import { createEndpointDivIcon, createHazardDivIcon } from '../utils/markerIcons';
+
+interface SafetyMapProps {
+  mode: AppMode;
+  config: ModeConfig;
+  layerMode: MapLayerMode;
+  onToggleLayerMode: (next: MapLayerMode) => void;
+  hazards: HazardMarker[];
+  selectedHazardId: string | null;
+  onSelectHazard: (hazard: HazardMarker) => void;
+  routes: RouteOption[];
+  selectedRouteId: string;
+  onSelectRoute: (routeId: string) => void;
+  onCenterChange: (center: [number, number]) => void;
+}
+
+const MapController: React.FC<{
+  center: [number, number];
+  zoom: number;
+  mode: AppMode;
+  onCenterChange: (center: [number, number]) => void;
+}> = ({ center, zoom, mode, onCenterChange }) => {
+  const map = useMap();
+
+  const [lat, lng] = center;
+
+  useEffect(() => {
+    map.flyTo([lat, lng], zoom, {
+      duration: 1.1,
+      easeLinearity: 0.25,
+    });
+  }, [mode, lat, lng, zoom, map]);
+
+  useMapEvents({
+    moveend: () => {
+      const c = map.getCenter();
+      onCenterChange([c.lat, c.lng]);
+    },
+  });
+
+  return null;
+};
+
+const MapControlsOverlay: React.FC<{
+  layerMode: MapLayerMode;
+  onToggleLayerMode: (next: MapLayerMode) => void;
+  center: [number, number];
+  zoom: number;
+}> = ({ layerMode, onToggleLayerMode, center, zoom }) => {
+  const map = useMap();
+
+  return (
+    <>
+      {/* Floating Street vs Satellite Layer Toggle */}
+      <div className="absolute top-3 right-3 z-[450] flex flex-col items-end gap-2">
+        <div className="flex items-center p-0.5 rounded-xl bg-[#081525]/92 backdrop-blur-md border border-white/15 shadow-lg shadow-black/50">
+          <button
+            type="button"
+            onClick={() => onToggleLayerMode('street')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[11px] font-semibold transition cursor-pointer ${
+              layerMode === 'street'
+                ? 'bg-[#1769E0] text-white shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            <span>Street</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleLayerMode('satellite')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[11px] font-semibold transition cursor-pointer ${
+              layerMode === 'satellite'
+                ? 'bg-[#1769E0] text-white shadow-sm'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Globe2 className="w-3.5 h-3.5" />
+            <span>Satellite</span>
+          </button>
+        </div>
+
+        {/* Compact Zoom & Recenter */}
+        <div className="flex flex-col rounded-xl bg-[#081525]/90 backdrop-blur-md border border-white/15 shadow-lg overflow-hidden">
+          <button
+            type="button"
+            onClick={() => map.zoomIn()}
+            className="w-8 h-8 flex items-center justify-center text-slate-200 hover:bg-white/10 border-b border-white/10 transition cursor-pointer"
+            aria-label="Zoom in"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => map.zoomOut()}
+            className="w-8 h-8 flex items-center justify-center text-slate-200 hover:bg-white/10 border-b border-white/10 transition cursor-pointer"
+            aria-label="Zoom out"
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => map.flyTo(center, zoom, { duration: 0.8 })}
+            className="w-8 h-8 flex items-center justify-center text-[#4da3ff] hover:bg-white/10 transition cursor-pointer"
+            title="Recenter Corridor"
+            aria-label="Recenter Corridor"
+          >
+            <Compass className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export const SafetyMap: React.FC<SafetyMapProps> = ({
+  mode,
+  config,
+  layerMode,
+  onToggleLayerMode,
+  hazards,
+  selectedHazardId,
+  onSelectHazard,
+  routes,
+  selectedRouteId,
+  onSelectRoute,
+  onCenterChange,
+}) => {
+  const firstRoute = routes[0];
+  const originCoord = firstRoute?.coordinates[0] ?? config.center;
+  const destCoord =
+    firstRoute?.coordinates[firstRoute.coordinates.length - 1] ?? config.center;
+
+  return (
+    <div className="relative w-full h-full">
+      <MapContainer
+        center={config.center}
+        zoom={config.zoom}
+        zoomControl={false}
+        className="w-full h-full"
+        attributionControl={true}
+      >
+        <MapController
+          center={config.center}
+          zoom={config.zoom}
+          mode={mode}
+          onCenterChange={onCenterChange}
+        />
+
+        {layerMode === 'street' ? (
+          <TileLayer
+            key="carto-dark"
+            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            subdomains="abcd"
+            maxZoom={19}
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          />
+        ) : (
+          <TileLayer
+            key="esri-satellite"
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}"
+            maxZoom={18}
+            attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
+          />
+        )}
+
+        {/* Render non-selected routes first, then selected route on top */}
+        {[...routes]
+          .sort((a, b) => (a.id === selectedRouteId ? 1 : b.id === selectedRouteId ? -1 : 0))
+          .map((route) => {
+            const isSelected = route.id === selectedRouteId;
+            return (
+              <React.Fragment key={route.id}>
+                {isSelected && (
+                  <Polyline
+                    positions={route.coordinates}
+                    pathOptions={{
+                      color: route.polylineColor,
+                      weight: 14,
+                      opacity: 0.24,
+                      lineCap: 'round',
+                      lineJoin: 'round',
+                    }}
+                    eventHandlers={{
+                      click: () => onSelectRoute(route.id),
+                    }}
+                  />
+                )}
+                <Polyline
+                  positions={route.coordinates}
+                  pathOptions={{
+                    color: route.polylineColor,
+                    weight: isSelected ? 6 : 4,
+                    opacity: isSelected ? 0.96 : 0.45,
+                    dashArray: isSelected ? undefined : '7 7',
+                    lineCap: 'round',
+                    lineJoin: 'round',
+                  }}
+                  eventHandlers={{
+                    click: () => onSelectRoute(route.id),
+                  }}
+                />
+              </React.Fragment>
+            );
+          })}
+
+        {/* Origin & Destination Markers */}
+        <Marker
+          position={originCoord}
+          icon={createEndpointDivIcon(
+            mode === 'city' ? 'Rishihood Univ.' : 'Rishikesh',
+            'origin'
+          )}
+          interactive={false}
+        />
+        <Marker
+          position={destCoord}
+          icon={createEndpointDivIcon(
+            mode === 'city' ? 'Delhi Border' : 'Rudraprayag',
+            'destination'
+          )}
+          interactive={false}
+        />
+
+        {/* Custom L.divIcon SVG Hazard Markers */}
+        {hazards.map((hazard) => (
+          <Marker
+            key={hazard.id}
+            position={[hazard.lat, hazard.lng]}
+            icon={createHazardDivIcon(hazard, hazard.id === selectedHazardId)}
+            eventHandlers={{
+              click: () => onSelectHazard(hazard),
+            }}
+          />
+        ))}
+
+        <MapControlsOverlay
+          layerMode={layerMode}
+          onToggleLayerMode={onToggleLayerMode}
+          center={config.center}
+          zoom={config.zoom}
+        />
+      </MapContainer>
+    </div>
+  );
+};
