@@ -42,15 +42,15 @@ export const CategoryFilterBar: React.FC<CategoryFilterBarProps> = ({
   const activeCount = hazards.filter((h) => !h.cleared).length;
 
   return (
-    <div className="relative z-20 bg-[#081525]/85 backdrop-blur-md border-b border-white/8 px-3 py-2">
+    <div className="relative z-20 bg-white/90 backdrop-blur-md border-b border-black/[0.06] px-3 py-2">
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => onSelectCategory('All')}
           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition cursor-pointer shrink-0 ${
             selectedCategory === 'All'
-              ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-sm shadow-[#1769E0]/30'
-              : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+              ? 'bg-zinc-950 text-white border-zinc-950'
+              : 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200/70 hover:text-zinc-900'
           }`}
         >
           <Layers className="w-3 h-3" />
@@ -68,8 +68,8 @@ export const CategoryFilterBar: React.FC<CategoryFilterBarProps> = ({
               onClick={() => onSelectCategory(active ? 'All' : cat)}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition cursor-pointer shrink-0 ${
                 active
-                  ? 'bg-[#1769E0] text-white border-[#1769E0] shadow-sm shadow-[#1769E0]/30'
-                  : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                  ? 'bg-zinc-950 text-white border-zinc-950'
+                  : 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200/70 hover:text-zinc-900'
               }`}
             >
               {CATEGORY_ICON_MAP[cat]}

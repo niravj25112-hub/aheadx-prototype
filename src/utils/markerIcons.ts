@@ -30,10 +30,10 @@ const CATEGORY_SVG_PATHS: Record<HazardCategory, string> = {
 export function createHazardDivIcon(hazard: HazardMarker, isSelected: boolean): L.DivIcon {
   const isHigh = hazard.severity === 'high';
   const accentColor = hazard.cleared
-    ? '#20A464'
+    ? '#168A53'
     : isHigh
-      ? '#E5484D'
-      : '#F28C28';
+      ? '#C93636'
+      : '#C96D12';
 
   const size = isSelected ? 42 : 34;
   const iconSvg = CATEGORY_SVG_PATHS[hazard.category] || CATEGORY_SVG_PATHS['Unsafe Driving Zone'];
@@ -44,8 +44,8 @@ export function createHazardDivIcon(hazard: HazardMarker, isSelected: boolean): 
       : '';
 
   const selectedRing = isSelected
-    ? `box-shadow: 0 0 0 3px #ffffff, 0 6px 18px rgba(0,0,0,0.65); transform: scale(1.08);`
-    : `box-shadow: 0 4px 12px rgba(0,0,0,0.55);`;
+    ? `box-shadow: 0 0 0 3px #18181b, 0 6px 16px rgba(0,0,0,0.22); transform: scale(1.08);`
+    : `box-shadow: 0 3px 10px rgba(0,0,0,0.16);`;
 
   const html = `
     <div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;${hazard.cleared ? 'opacity:0.55;' : ''}">
@@ -54,8 +54,8 @@ export function createHazardDivIcon(hazard: HazardMarker, isSelected: boolean): 
         width:${size}px;
         height:${size}px;
         border-radius:9999px;
-        background:#081525;
-        border:2.5px solid ${accentColor};
+        background:#ffffff;
+        border:2px solid ${accentColor};
         display:flex;
         align-items:center;
         justify-content:center;
@@ -79,19 +79,19 @@ export function createHazardDivIcon(hazard: HazardMarker, isSelected: boolean): 
 }
 
 export function createEndpointDivIcon(label: string, type: 'origin' | 'destination'): L.DivIcon {
-  const dotColor = type === 'origin' ? '#1769E0' : '#20A464';
+  const dotColor = type === 'origin' ? '#18181B' : '#168A53';
   const html = `
     <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-85%);pointer-events:none;">
       <div style="
-        background:#081525;
-        color:#f8fafc;
-        border:1px solid rgba(255,255,255,0.22);
+        background:#ffffff;
+        color:#18181b;
+        border:1px solid rgba(0,0,0,0.14);
         font-size:10px;
         font-weight:700;
         padding:2px 7px;
         border-radius:9999px;
         white-space:nowrap;
-        box-shadow:0 3px 10px rgba(0,0,0,0.5);
+        box-shadow:0 2px 8px rgba(0,0,0,0.14);
         margin-bottom:3px;
       ">${label}</div>
       <div style="
@@ -100,7 +100,7 @@ export function createEndpointDivIcon(label: string, type: 'origin' | 'destinati
         border-radius:9999px;
         background:${dotColor};
         border:2.5px solid #ffffff;
-        box-shadow:0 2px 8px rgba(0,0,0,0.6);
+        box-shadow:0 2px 6px rgba(0,0,0,0.3);
       "></div>
     </div>
   `;

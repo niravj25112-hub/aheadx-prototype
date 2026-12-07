@@ -321,7 +321,7 @@ export const ROUTES: RouteOption[] = [
     riskLevel: 'High Risk',
     confidence: 'High Confidence',
     confidencePct: 94,
-    polylineColor: '#E5484D',
+    polylineColor: '#C93636',
     coordinates: [
       [28.9931, 77.0151],
       [29.0085, 77.0415],
@@ -393,7 +393,7 @@ export const ROUTES: RouteOption[] = [
     riskLevel: 'Low Risk',
     confidence: 'High Confidence',
     confidencePct: 91,
-    polylineColor: '#20A464',
+    polylineColor: '#168A53',
     coordinates: [
       [28.9931, 77.0151],
       [28.9765, 76.9965],
@@ -461,7 +461,7 @@ export const ROUTES: RouteOption[] = [
     riskLevel: 'High Risk',
     confidence: 'High Confidence',
     confidencePct: 89,
-    polylineColor: '#E5484D',
+    polylineColor: '#C93636',
     coordinates: [
       [30.0869, 78.2676],
       [30.1325, 78.3885],
@@ -547,7 +547,7 @@ export const ROUTES: RouteOption[] = [
     riskLevel: 'Moderate Risk',
     confidence: 'Moderate Confidence',
     confidencePct: 82,
-    polylineColor: '#20A464',
+    polylineColor: '#168A53',
     coordinates: [
       [30.0869, 78.2676],
       [30.1615, 78.2885],

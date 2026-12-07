@@ -22,6 +22,7 @@ import { RouteComparisonSheet } from './components/RouteComparisonSheet';
 import { ScoreBreakdownModal } from './components/ScoreBreakdownModal';
 import { ReportDrawer } from './components/ReportDrawer';
 import { AlertBanner } from './components/AlertBanner';
+import { CommunityModelModal } from './components/CommunityModelModal';
 
 interface ToastMessage {
   id: number;
@@ -50,6 +51,8 @@ export function App() {
 
   const [isSheetExpanded, setIsSheetExpanded] = useState(true);
   const [scoreModalRoute, setScoreModalRoute] = useState<RouteOption | null>(null);
+  const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+  const [sessionContributions, setSessionContributions] = useState(0);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isOfflineZone, setIsOfflineZone] = useState(false);
   const [alertVisible, setAlertVisible] = useState(false);
@@ -142,6 +145,7 @@ export function App() {
         h.id === id ? { ...h, confirmations: h.confirmations + 1, reportedAt: 'Just now' } : h
       )
     );
+    setSessionContributions((c) => c + 1);
     showToast('Confirmed hazard is still active (+1)', 'info');
   };
 
@@ -191,6 +195,7 @@ export function App() {
     };
 
     setHazards((prev) => [newMarker, ...prev]);
+    setSessionContributions((c) => c + 1);
     setSelectedCategory('All');
     setSelectedHazardId(newMarker.id);
     setIsReportOpen(false);
@@ -255,13 +260,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#040b14] flex items-center justify-center md:p-4 overflow-hidden">
+    <div className="min-h-[100dvh] w-full bg-[#F3F4F6] flex items-center justify-center md:p-4 overflow-hidden">
       {/* Responsive 430px Mobile Device Shell on Desktop (with Fullscreen Toggle) & 100dvh on Phones */}
       <div
-        className={`relative flex flex-col bg-[#081525] overflow-hidden transition-all duration-300 ${
+        className={`relative flex flex-col bg-white overflow-hidden transition-all duration-300 ${
           isFullscreen
             ? 'w-full h-[100dvh] rounded-none border-0'
-            : 'w-full h-[100dvh] md:w-[430px] md:h-[min(880px,94dvh)] md:rounded-[34px] md:border md:border-white/15 md:shadow-[0_24px_80px_rgba(0,0,0,0.85)]'
+            : 'w-full h-[100dvh] md:w-[430px] md:h-[min(880px,94dvh)] md:rounded-[34px] md:border md:border-black/10 md:shadow-[0_24px_70px_rgba(0,0,0,0.14)]'
         }`}
       >
         {/* Top Header */}
@@ -271,6 +276,7 @@ export function App() {
           queuedCount={queuedReports.length}
           onSyncNow={handleSyncNow}
           onSimulateAlert={() => setAlertVisible(true)}
+          onOpenCommunity={() => setIsCommunityOpen(true)}
           isFullscreen={isFullscreen}
           onToggleFullscreen={() => setIsFullscreen((f) => !f)}
         />
@@ -335,13 +341,13 @@ export function App() {
           {/* Toast Notification */}
           {toast && (
             <div className="absolute top-3 left-3 right-14 z-[600] pointer-events-none">
-              <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#081525]/95 backdrop-blur-md border border-white/15 shadow-xl text-[11.5px] font-medium text-white max-w-full">
+              <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/95 backdrop-blur-md border border-black/10 shadow-lg text-[11.5px] font-medium text-zinc-900 max-w-full">
                 {toast.tone === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-[#20A464] shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#168A53] shrink-0" />
                 ) : (
                   <Info
                     className={`w-4 h-4 shrink-0 ${
-                      toast.tone === 'warning' ? 'text-[#F28C28]' : 'text-[#4da3ff]'
+                      toast.tone === 'warning' ? 'text-[#C96D12]' : 'text-zinc-700'
                     }`}
                   />
                 )}
@@ -351,7 +357,7 @@ export function App() {
                     href={toast.actionUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1769E0] text-white text-[10.5px] font-bold shrink-0 hover:bg-[#1f76f5]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-950 text-white text-[10.5px] font-bold shrink-0 hover:bg-zinc-800"
                   >
                     <span>{toast.actionLabel || 'Open'}</span>
                     <ExternalLink className="w-3 h-3" />
@@ -384,6 +390,18 @@ export function App() {
           route={scoreModalRoute}
           mode={mode}
           onClose={() => setScoreModalRoute(null)}
+        />
+
+        {/* Community-Powered Road Intelligence & Pricing Modal */}
+        <CommunityModelModal
+          isOpen={isCommunityOpen}
+          onClose={() => setIsCommunityOpen(false)}
+          sessionContributions={sessionContributions}
+          totalObservations={hazards.filter((h) => !h.cleared).length}
+          onOpenReport={() => {
+            setSelectedHazardId(null);
+            setIsReportOpen(true);
+          }}
         />
       </div>
     </div>

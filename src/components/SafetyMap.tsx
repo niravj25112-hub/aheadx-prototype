@@ -64,14 +64,14 @@ const MapControlsOverlay: React.FC<{
     <>
       {/* Floating Street vs Satellite Layer Toggle */}
       <div className="absolute top-3 right-3 z-[450] flex flex-col items-end gap-2">
-        <div className="flex items-center p-0.5 rounded-xl bg-[#081525]/92 backdrop-blur-md border border-white/15 shadow-lg shadow-black/50">
+        <div className="flex items-center p-0.5 rounded-xl bg-white/95 backdrop-blur-md border border-black/10 shadow-md shadow-black/10">
           <button
             type="button"
             onClick={() => onToggleLayerMode('street')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[11px] font-semibold transition cursor-pointer ${
               layerMode === 'street'
-                ? 'bg-[#1769E0] text-white shadow-sm'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-zinc-950 text-white shadow-sm'
+                : 'text-zinc-600 hover:text-zinc-950'
             }`}
           >
             <MapIcon className="w-3.5 h-3.5" />
@@ -82,8 +82,8 @@ const MapControlsOverlay: React.FC<{
             onClick={() => onToggleLayerMode('satellite')}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-[11px] font-semibold transition cursor-pointer ${
               layerMode === 'satellite'
-                ? 'bg-[#1769E0] text-white shadow-sm'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-zinc-950 text-white shadow-sm'
+                : 'text-zinc-600 hover:text-zinc-950'
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
@@ -92,11 +92,11 @@ const MapControlsOverlay: React.FC<{
         </div>
 
         {/* Compact Zoom & Recenter */}
-        <div className="flex flex-col rounded-xl bg-[#081525]/90 backdrop-blur-md border border-white/15 shadow-lg overflow-hidden">
+        <div className="flex flex-col rounded-xl bg-white/95 backdrop-blur-md border border-black/10 shadow-md shadow-black/10 overflow-hidden">
           <button
             type="button"
             onClick={() => map.zoomIn()}
-            className="w-8 h-8 flex items-center justify-center text-slate-200 hover:bg-white/10 border-b border-white/10 transition cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 border-b border-black/[0.08] transition cursor-pointer"
             aria-label="Zoom in"
           >
             <Plus className="w-4 h-4" />
@@ -104,7 +104,7 @@ const MapControlsOverlay: React.FC<{
           <button
             type="button"
             onClick={() => map.zoomOut()}
-            className="w-8 h-8 flex items-center justify-center text-slate-200 hover:bg-white/10 border-b border-white/10 transition cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 border-b border-black/[0.08] transition cursor-pointer"
             aria-label="Zoom out"
           >
             <Minus className="w-4 h-4" />
@@ -112,7 +112,7 @@ const MapControlsOverlay: React.FC<{
           <button
             type="button"
             onClick={() => map.flyTo(center, zoom, { duration: 0.8 })}
-            className="w-8 h-8 flex items-center justify-center text-[#4da3ff] hover:bg-white/10 transition cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 transition cursor-pointer"
             title="Recenter Corridor"
             aria-label="Recenter Corridor"
           >
@@ -160,8 +160,8 @@ export const SafetyMap: React.FC<SafetyMapProps> = ({
 
         {layerMode === 'street' ? (
           <TileLayer
-            key="carto-dark"
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            key="carto-light"
+            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
             subdomains="abcd"
             maxZoom={19}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'

@@ -2,12 +2,12 @@
 
 @layer base {
   :root {
-    --navy: #081525;
-    --navy-light: #0e2038;
-    --blue-primary: #1769E0;
-    --safe-green: #20A464;
-    --caution-orange: #F28C28;
-    --alert-red: #E5484D;
+    --surface-base: #FFFFFF;
+    --surface-elevated: #F4F5F7;
+    --accent-primary: #18181B;
+    --safe-green: #168A53;
+    --caution-orange: #C96D12;
+    --alert-red: #C93636;
   }
 
   html,
@@ -34,15 +34,15 @@
   scrollbar-width: none;
 }
 
-/* Leaflet overrides for dark mobility-tech aesthetic */
+/* Leaflet overrides for minimalist light aesthetic */
 .leaflet-container {
-  background: #081525 !important;
+  background: #F4F5F7 !important;
   font-family: 'Inter', sans-serif !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(8, 21, 37, 0.72) !important;
-  color: rgba(148, 163, 184, 0.85) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: rgba(82, 82, 91, 0.9) !important;
   font-size: 9px !important;
   padding: 2px 6px !important;
   border-top-left-radius: 6px;
@@ -50,7 +50,7 @@
 }
 
 .leaflet-control-attribution a {
-  color: #60a5fa !important;
+  color: #18181b !important;
 }
 
 .aheadx-div-icon {
