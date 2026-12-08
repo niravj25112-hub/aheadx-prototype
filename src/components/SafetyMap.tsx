@@ -204,8 +204,8 @@ export const SafetyMap: React.FC<SafetyMapProps> = ({
             key="osm-street"
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={19}
-            keepBuffer={4}
-            updateWhenIdle={false}
+            keepBuffer={2}
+            updateWhenZooming={false}
             className="aheadx-street-tiles"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
@@ -214,8 +214,8 @@ export const SafetyMap: React.FC<SafetyMapProps> = ({
             key="esri-satellite"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}"
             maxZoom={18}
-            keepBuffer={4}
-            updateWhenIdle={false}
+            keepBuffer={2}
+            updateWhenZooming={false}
             attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
           />
         )}
