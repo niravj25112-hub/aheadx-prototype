@@ -7,7 +7,8 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet';
-import { Compass, Globe2, Map as MapIcon, Minus, Plus } from 'lucide-react';
+import L from 'leaflet';
+import { Compass, Globe2, LocateFixed, Map as MapIcon, Minus, Plus } from 'lucide-react';
 import type { AppMode, HazardMarker, MapLayerMode, ModeConfig, RouteOption } from '../types/aheadx';
 import { createEndpointDivIcon, createHazardDivIcon } from '../utils/markerIcons';
 
@@ -66,8 +67,28 @@ const MapControlsOverlay: React.FC<{
   onToggleLayerMode: (next: MapLayerMode) => void;
   center: [number, number];
   zoom: number;
-}> = ({ layerMode, onToggleLayerMode, center, zoom }) => {
+  routes: RouteOption[];
+  hazards: HazardMarker[];
+}> = ({ layerMode, onToggleLayerMode, center, zoom, routes, hazards }) => {
   const map = useMap();
+
+  const handleRecenter = () => {
+    const points: [number, number][] = [
+      ...routes.flatMap((r) => r.coordinates),
+      ...hazards.map((h) => [h.lat, h.lng] as [number, number]),
+    ];
+
+    if (points.length > 0) {
+      const bounds = L.latLngBounds(points);
+      map.flyToBounds(bounds, {
+        padding: [40, 40],
+        maxZoom: zoom,
+        duration: 0.9,
+      });
+    } else {
+      map.flyTo(center, zoom, { duration: 0.8 });
+    }
+  };
 
   return (
     <>
@@ -120,15 +141,26 @@ const MapControlsOverlay: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => map.flyTo(center, zoom, { duration: 0.8 })}
+            onClick={handleRecenter}
             className="w-8 h-8 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 transition cursor-pointer"
-            title="Recenter Corridor"
-            aria-label="Recenter Corridor"
+            title="Recenter on Prototype Corridor"
+            aria-label="Recenter on Prototype Corridor"
           >
             <Compass className="w-4 h-4" />
           </button>
         </div>
       </div>
+
+      {/* Prominent Floating Recenter Pill (Bottom-Left) */}
+      <button
+        type="button"
+        onClick={handleRecenter}
+        className="absolute bottom-3.5 left-3 z-[460] flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/95 hover:bg-white text-zinc-950 text-[12px] font-semibold shadow-lg shadow-black/15 border border-black/10 backdrop-blur-md transition cursor-pointer active:scale-95"
+        title="Recenter map to active corridor & markers"
+      >
+        <LocateFixed className="w-3.5 h-3.5 text-zinc-900" />
+        <span>Recenter</span>
+      </button>
     </>
   );
 };
@@ -263,6 +295,8 @@ export const SafetyMap: React.FC<SafetyMapProps> = ({
           onToggleLayerMode={onToggleLayerMode}
           center={config.center}
           zoom={config.zoom}
+          routes={routes}
+          hazards={hazards}
         />
       </MapContainer>
     </div>
