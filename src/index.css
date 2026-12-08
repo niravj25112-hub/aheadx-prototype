@@ -53,6 +53,10 @@
   color: #18181b !important;
 }
 
+.aheadx-street-tiles {
+  filter: saturate(0.65) contrast(0.95) brightness(1.02);
+}
+
 .aheadx-div-icon {
   background: transparent !important;
   border: none !important;

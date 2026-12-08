@@ -42,6 +42,15 @@ const MapController: React.FC<{
     });
   }, [mode, lat, lng, zoom, map]);
 
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
   useMapEvents({
     moveend: () => {
       const c = map.getCenter();
@@ -160,17 +169,21 @@ export const SafetyMap: React.FC<SafetyMapProps> = ({
 
         {layerMode === 'street' ? (
           <TileLayer
-            key="carto-light"
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-            subdomains="abcd"
+            key="osm-street"
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={19}
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            keepBuffer={4}
+            updateWhenIdle={false}
+            className="aheadx-street-tiles"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
         ) : (
           <TileLayer
             key="esri-satellite"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}"
             maxZoom={18}
+            keepBuffer={4}
+            updateWhenIdle={false}
             attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
           />
         )}
